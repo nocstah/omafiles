@@ -28,11 +28,14 @@ Item {
     function onSelectedIndexChanged() {
       if (PreviewState.previewOpen) {
         var idx = SelectionState.selectedIndex
-        if (idx >= 0 && idx < NavState.visibleEntries.length && NavState.visibleEntries[idx].type !== "dir") {
+        if (idx >= 0 && idx < NavState.visibleEntries.length) {
           loadPreview(NavState.visibleEntries[idx])
-        } else {
-          PreviewState.previewOpen = false
         }
+        // No else. _goToPath clears the selection to -1 on EVERY navigation,
+        // so closing the pane here meant the third column died the moment you
+        // moved anywhere and never came back (the cursor landing on row 0
+        // afterwards re-fired this, but previewOpen was already false). The
+        // pane stays; the next listing fills it.
       }
     }
   }
@@ -47,17 +50,29 @@ Item {
   }
 
   function loadPreview(entry) {
-    // A directory (or no entry) has no preview: bail WITHOUT leaving the
-    // previous file's preview state behind. In particular previewIsText must
-    // be reset, otherwise a later directory listing keeps the old file's text
-    // ghosted behind it (the third-column dir listing is not a text entry but
-    // would still render as text because isTextEntry checks previewIsText).
-    if (!entry || entry.type === "dir") {
+    // No entry: bail WITHOUT leaving the previous file's preview state
+    // behind (previewIsText in particular, or the old text stays ghosted).
+    if (!entry) {
       PreviewContentState.previewIsText = false
       PreviewContentState.previewText = ""
       PreviewContentState.previewHighlighted = ""
       return
     }
+    // A directory previews as its own listing (the yazi third column), not as
+    // "nothing to show" and certainly not by closing the panel. Reset the text
+    // state first for the same reason as above: isTextEntry checks
+    // previewIsText, and a listing is not text.
+    if (entry.type === "dir") {
+      PreviewContentState.previewIsText = false
+      PreviewContentState.previewText = ""
+      PreviewContentState.previewHighlighted = ""
+      PreviewContentState.previewRequestId += 1
+      PreviewContentState.previewEntry = entry
+      PreviewContentState.previewDirPath = Utils.entryPath(NavState.currentPath, entry)
+      PreviewState.previewOpen = true
+      return
+    }
+    PreviewContentState.previewDirPath = ""
     PreviewContentState.previewRequestId += 1
     var reqId = PreviewContentState.previewRequestId
     PreviewContentState.previewEntry = entry

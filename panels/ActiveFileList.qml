@@ -60,6 +60,7 @@ Item {
   function forceActiveFocus() { activeView.forceActiveFocus() }
   function positionViewAtBeginning() { activeView.positionViewAtBeginning() }
   function positionViewAtIndex(index, mode) { activeView.positionViewAtIndex(index, mode) }
+
   // Index of the first visible row (to save/restore scroll by
   // index when switching tabs).
   function firstVisibleIndex() { return activeView.indexAt(activeView.width / 2, activeView.contentY + 4) }
@@ -106,7 +107,7 @@ Item {
               anchors.top: parent.top
               anchors.bottom: parent.bottom
               anchors.left: parent.left
-              width: PreviewState.previewOpen ? parent.width * 0.55 : parent.width
+              width: PreviewState.previewOpen ? parent.width * NavState.listFraction : parent.width
               acceptedButtons: Qt.RightButton
               onClicked: function (mouse) {
                 var pos = mapToItem(card, mouse.x, mouse.y)
@@ -121,7 +122,7 @@ Item {
               anchors.top: parent.top
               anchors.bottom: parent.bottom
               anchors.left: parent.left
-              width: PreviewState.previewOpen ? parent.width * 0.55 : parent.width
+              width: PreviewState.previewOpen ? parent.width * NavState.listFraction : parent.width
               keys: ["text/uri-list"]
               onEntered: function (drag) { if (!drag.hasUrls) drag.accepted = false }
               onDropped: function (drop) {
@@ -137,7 +138,7 @@ Item {
               anchors.top: parent.top
               anchors.bottom: parent.bottom
               anchors.left: parent.left
-              width: PreviewState.previewOpen ? parent.width * 0.55 : parent.width
+              width: PreviewState.previewOpen ? parent.width * NavState.listFraction : parent.width
               // Sits ABOVE the list (declared later in this parent) so
               // its onWheel reliably receives wheel events; no buttons so
               // it never swallows clicks/drags on the rows.
@@ -170,7 +171,7 @@ Item {
               anchors.top: parent.top
               height: activeView.y
               anchors.left: parent.left
-              width: PreviewState.previewOpen ? parent.width * 0.55 : parent.width
+              width: PreviewState.previewOpen ? parent.width * NavState.listFraction : parent.width
               catcherListView: activeView
               measuredRowHeight: root.measuredRowHeight
               marqueeTarget: SelectionState
@@ -217,7 +218,7 @@ Item {
               anchors.topMargin: Style.spacing.md
               anchors.bottom: parent.bottom
               anchors.left: parent.left
-              width: PreviewState.previewOpen ? parent.width * 0.55 : parent.width
+              width: PreviewState.previewOpen ? parent.width * NavState.listFraction : parent.width
               // visible stays tied to opacity so the fading-out view stops
               // taking hover/clicks partway through instead of sitting
               // fully interactive-but-invisible underneath.
@@ -246,6 +247,31 @@ Item {
 
               ListView {
                 id: listView
+
+                // Scrolloff, the yazi/vim habit: keep a few rows of context
+                // beyond the cursor rather than letting it sit against the
+                // viewport edge. ListView.Contain only scrolls once the row
+                // would leave the view, so j/k pinned the cursor to the very
+                // top or bottom line and you moved blind into what came next.
+                //
+                // Defined HERE, on the ListView, because that is what
+                // KeyboardShortcuts receives as hostListView -- the same
+                // function on ActiveFileList's root was simply never reachable
+                // and the calls failed silently, scrolling nothing at all.
+                property int scrolloff: 4
+                function positionWithScrolloff(index) {
+                  if (count <= 0 || index < 0) return
+                  var it = itemAtIndex(index)
+                  var rowH = it ? it.height : (count > 0 ? contentHeight / count : 0)
+                  if (!(rowH > 0)) { positionViewAtIndex(index, ListView.Contain); return }
+                  var margin = scrolloff * rowH
+                  var top = index * rowH
+                  var bottom = top + rowH
+                  var maxY = Math.max(originY, contentHeight - height)
+                  if (top - margin < contentY) contentY = Math.max(originY, top - margin)
+                  else if (bottom + margin > contentY + height) contentY = Math.min(maxY, bottom + margin - height)
+                }
+
                 anchors.fill: parent
                 clip: true
                 model: NavState.visibleEntries
@@ -314,7 +340,7 @@ Item {
               anchors.topMargin: Style.spacing.md
               anchors.bottom: parent.bottom
               anchors.left: parent.left
-              width: PreviewState.previewOpen ? parent.width * 0.55 : parent.width
+              width: PreviewState.previewOpen ? parent.width * NavState.listFraction : parent.width
               opacity: ViewState.mode === "grid" ? 1 : 0
               visible: opacity > 0
               Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
@@ -413,5 +439,7 @@ Item {
               pdfImageSource: PreviewContentState.previewPdfImage ? Util.fileUrl(PreviewContentState.previewPdfImage) : ""
               audioInfo: PreviewContentState.previewAudioInfo
               fallbackSizeText: PreviewContentState.previewEntry ? Utils.formatSize(PreviewContentState.previewEntry.size) : ""
+              dirPath: PreviewContentState.previewDirPath
+              fileMeta: controllers ? controllers.fileMeta : null
             }
 }
