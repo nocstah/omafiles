@@ -406,11 +406,21 @@ int runNormal(int argc, char *argv[]) {
   // opens its own window instead of handing the invocation to the running
   // primary. Everything else starting with '-' is ignored as a flag.
   bool newWindow = false;
+  // --preload: become the single-instance server WITHOUT showing a window, so
+  // the expensive part of startup (fontconfig, the QML engine, the mount scan)
+  // is already paid before the user asks for anything. A later `omafiles
+  // <path>` then travels the socket path -- measured ~0.09s, against ~1.2s for
+  // a cold start -- and app/Main.qml's SingleInstance.onReceived handler shows
+  // the window that was sitting hidden. Meant to be run once per session from
+  // the systemd user unit (packaging/omafiles-preload.service).
+  bool preload = false;
   QString payload;
   for (int i = 1; i < argc; ++i) {
     const QString a = QString::fromLocal8Bit(argv[i]);
     if (a.startsWith(QLatin1Char('-'))) {
-      if (a == QLatin1String("--new-window") || a == QLatin1String("-new-window"))
+      if (a == QLatin1String("--preload"))
+        preload = true;
+      else if (a == QLatin1String("--new-window") || a == QLatin1String("-new-window"))
         newWindow = true;
       continue;
     }
@@ -457,6 +467,7 @@ int runNormal(int argc, char *argv[]) {
   if (!newWindow) instance.listen();
   engine.rootContext()->setContextProperty("SingleInstance", &instance);
   engine.rootContext()->setContextProperty("omafilesInitialPayload", payload);
+  engine.rootContext()->setContextProperty("omafilesPreload", preload);
 
   // V1.2 startup audit: opt-in QML-side trace point, only registered when
   // OMAFILES_STARTUP_TRACE=1 -- see backend/StartupTrace.h. QML call sites
