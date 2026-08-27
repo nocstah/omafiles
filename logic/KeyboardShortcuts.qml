@@ -231,7 +231,16 @@ Item {
       break
     }
     case "move_left": {
-      if (ViewState.mode !== "grid") break
+      // Outside grid view the arrows keep this fork's yazi meaning (h/l on
+      // the arrow keys), so they fall through to go_up/open instead of
+      // no-op'ing like they do upstream. The two live on the SAME action
+      // rather than on two actions sharing a default key because the
+      // resolver maps one key to exactly one action -- a duplicate would
+      // just shadow one of them (and the keybinding selfcheck fails on it).
+      if (ViewState.mode !== "grid") {
+        if (hostControllers && hostControllers.navController) hostControllers.navController.goUp()
+        break
+      }
       var left = Math.max(0, SelectionState.selectedIndex - 1)
       if (extend) SelectionState.selectRange(left)
       else SelectionState.selectOnly(left)
@@ -239,7 +248,12 @@ Item {
       break
     }
     case "move_right": {
-      if (ViewState.mode !== "grid") break
+      // Mirror of move_left above: grid cell in grid view, "enter" otherwise.
+      if (ViewState.mode !== "grid") {
+        if (SelectionState.selectedIndex >= 0 && hostControllers && hostControllers.navController)
+          hostControllers.navController.enter(NavState.visibleEntries[SelectionState.selectedIndex])
+        break
+      }
       var right = Math.min(NavState.visibleEntries.length - 1, SelectionState.selectedIndex + 1)
       if (extend) SelectionState.selectRange(right)
       else SelectionState.selectOnly(right)

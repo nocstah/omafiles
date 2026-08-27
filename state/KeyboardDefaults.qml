@@ -53,11 +53,13 @@ QtObject {
 
   readonly property var actions: [
     { id: "open_terminal",     label: "Open a terminal here",                fixed: false, keys: [{ key: "return", mod: "shift" }] },
-    // left/right mirror h/l, yazi-style. mod "none" is load-bearing on both:
-    // it is what lets Alt+Left/Right fall through to nav_back/nav_forward
-    // further down instead of being swallowed here.
-    { id: "go_up",              label: "Go up a directory",                   fixed: false, keys: [{ key: "backspace", mod: "any" }, { key: "h", mod: "none" }, { key: "left", mod: "none" }] },
-    { id: "open",                label: "Open (enter directory / launch file)", fixed: false, keys: [{ key: "return", mod: "any" }, { key: "l", mod: "none" }, { key: "right", mod: "none" }] },
+    // h/l are the yazi pair. The ARROWS are not listed here even though they
+    // do the same thing in list view: v1.2 gave bare Left/Right to
+    // move_left/move_right for grid navigation, and one key can resolve to
+    // only one action, so the arrows live on those two actions and fall
+    // through to go_up/open outside grid view (see KeyboardShortcuts.qml).
+    { id: "go_up",              label: "Go up a directory",                   fixed: false, keys: [{ key: "backspace", mod: "any" }, { key: "h", mod: "none" }] },
+    { id: "open",                label: "Open (enter directory / launch file)", fixed: false, keys: [{ key: "return", mod: "any" }, { key: "l", mod: "none" }] },
     { id: "toggle_preview",     label: "Toggle preview (Quick Look)",         fixed: false, keys: [{ key: "space", mod: "any" }] },
     { id: "search",              label: "Search files",                        fixed: false, keys: [{ key: "/", mod: "any" }, { key: "f", mod: "ctrl" }] },
     { id: "command_palette",    label: "Command palette",                     fixed: false, keys: [{ key: ":", mod: "any" }, { key: "p", mod: "ctrl" }] },
@@ -66,13 +68,15 @@ QtObject {
     { id: "go_bottom",           label: "Jump to bottom",                      fixed: false, keys: [{ key: "g", mod: "shift" }] },
     { id: "move_down",          label: "Move down",                           fixed: false, keys: [{ key: "down", mod: "any" }, { key: "j", mod: "none" }] },
     { id: "move_up",             label: "Move up",                             fixed: false, keys: [{ key: "up", mod: "any" }, { key: "k", mod: "none" }] },
-    // Grid view only (no-op in list mode, see KeyboardShortcuts.qml) --
     // mod:"none" (not "any" like move_up/down) so a bare Left/Right steps
     // a grid cell but Alt+Left/Alt+Right still resolves to nav_back/
     // nav_forward below: "any" would shadow those (actionFor() returns the
     // first array match, and this entry is declared earlier).
-    { id: "move_left",          label: "Move left (grid view)",               fixed: false, keys: [{ key: "left", mod: "none" }] },
-    { id: "move_right",         label: "Move right (grid view)",              fixed: false, keys: [{ key: "right", mod: "none" }] },
+    // Upstream no-ops these outside grid view; on this fork they carry the
+    // yazi arrow behavior there instead (up a directory / enter), which is
+    // why the labels name both halves.
+    { id: "move_left",          label: "Grid cell left / up a directory",     fixed: false, keys: [{ key: "left", mod: "none" }] },
+    { id: "move_right",         label: "Grid cell right / open",              fixed: false, keys: [{ key: "right", mod: "none" }] },
     { id: "select_none",        label: "Select none",                         fixed: false, keys: [{ key: "a", mod: "ctrl+shift" }] },
     { id: "select_all",         label: "Select all",                          fixed: false, keys: [{ key: "a", mod: "ctrl" }] },
     { id: "invert_selection",  label: "Invert selection",                    fixed: false, keys: [{ key: "i", mod: "ctrl" }] },
