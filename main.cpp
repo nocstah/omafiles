@@ -564,6 +564,15 @@ int runNormal(int argc, char *argv[]) {
     // window appeared", as opposed to `visible: true` merely being set.
     // Qt::SingleShotConnection cleanly detaches after the first emission
     // instead of freeing memory mid-dispatch (UAF).
+    //
+    // Why a hand-rolled one-shot was a hard crash here (SIGSEGV at startup,
+    // seen on a 4K display): frameSwapped is emitted from the RENDER thread,
+    // so this is an auto->queued connection, and the render thread happily
+    // queues several frames' worth of invocations before the GUI thread runs
+    // the first one. Deleting a heap Connection inside the first invocation
+    // left every already-posted copy dereferencing freed memory. The
+    // single-shot flag disconnects at emission instead, so there is nothing
+    // for a later queued copy to free.
     QObject::connect(win, &QQuickWindow::frameSwapped, win, []() {
       startupTrace("first frame swapped (window actually visible on screen)");
     }, Qt::SingleShotConnection);
