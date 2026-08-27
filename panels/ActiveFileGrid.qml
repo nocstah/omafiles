@@ -30,6 +30,11 @@ Item {
   function forceActiveFocus() { gridView.forceActiveFocus() }
   function positionViewAtBeginning() { gridView.positionViewAtBeginning() }
   function positionViewAtIndex(index, mode) { gridView.positionViewAtIndex(index, mode) }
+  // Part of the same surface listModeWrapper answers (KeyboardShortcuts calls
+  // it on whichever view is active). A grid has no "rows of context beyond
+  // the cursor" to keep -- a cell row is already several entries wide -- so
+  // here it is plain Contain, and the scrolloff margin stays list-only.
+  function positionWithScrolloff(index) { gridView.positionViewAtIndex(index, GridView.Contain) }
   function forceLayout() { gridView.forceLayout() }
   // Callers (ActiveFileList.qml's firstVisibleIndex/marquee) pass a point
   // in ROOT's coordinate space (e.g. "root.width / 2") -- gridView is

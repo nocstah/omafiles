@@ -246,6 +246,13 @@ Item {
               function forceActiveFocus() { listView.forceActiveFocus() }
               function positionViewAtBeginning() { listView.positionViewAtBeginning() }
               function positionViewAtIndex(index, mode) { listView.positionViewAtIndex(index, mode) }
+              // Scrolloff (j/k keep rows of context past the cursor) lives on
+              // the ListView itself; KeyboardShortcuts reaches it through
+              // hostListView, which is now `activeView` -- this wrapper, not
+              // the ListView -- so without this forward the calls silently
+              // hit an undefined function again, the exact failure the
+              // scrolloff comment on listView describes.
+              function positionWithScrolloff(index) { listView.positionWithScrolloff(index) }
               function forceLayout() { listView.forceLayout() }
               function indexAt(x, y) { return listView.indexAt(x, y) }
               function itemAtIndex(index) { return listView.itemAtIndex(index) }
