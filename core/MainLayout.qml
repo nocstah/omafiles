@@ -153,19 +153,12 @@ Item {
             width: panelsRow.slotWidth
             height: panelsRow.height
 
-            // The active panel is LIT rather than the inactive ones being
-            // dimmed/darkened -- every treatment of the background panels
-            // (opacity, grayscale, dark ground) cost readability on panels
-            // that exist to be glanced at. A white wash at low alpha
-            // brightens ANY theme's card (pure black included, where
-            // Qt.lighter() is a no-op), so nothing ever gets harder to
-            // read. Only with several panels up: a lone panel keeps the
-            // stock card exactly.
-            Rectangle {
-              anchors.fill: parent
-              visible: TabsState.tabs.length > 1
-              color: Qt.rgba(1, 1, 1, 0.12)
-            }
+            // No tint on the active panel: every wash tried here (white at
+            // low alpha included) read as a smudge over the card rather
+            // than as focus, and it fought whatever theme was loaded. The
+            // accent focus frame below is the only cue -- it is the same
+            // one Hyprland draws around the focused window, so it carries
+            // on its own and every panel keeps the stock card.
 
             // Hyprland-style focus frame: the same accent border the WM puts
             // around the focused window, drawn around the focused panel --

@@ -35,7 +35,7 @@ Item {
   // instantly, frozen. The background slots keep upstream's gentle 0.72 dim:
   // stronger treatments (0.55 + grayscale, a dark ground) cost readability
   // on exactly the panels you keep open to glance at, but with the ACTIVE
-  // pane carrying the loud cues (focus frame, badge, lit wash -- see
+  // pane carrying the loud cues (focus frame, badge -- see
   // activePanel in core/MainLayout.qml) the original slight dim earns its
   // keep again as the quiet "receded" half of the pair.
   visible: true

@@ -142,13 +142,14 @@ folder and a cross-directory delete could remove things it never showed you.
 Strong treatments of the inactive panels (heavy dim, grayscale, a darkened
 ground) cost readability on exactly the panels you keep open to glance at,
 so those stay at upstream's slight 0.72 fade — and the active panel carries
-the real cues instead: a white wash at low alpha over its card ("lit"), its
-header rule turning accent, and a Hyprland-style accent focus frame drawn in
-the panel gap — the same border the WM puts around the focused window, so it
-parses without thinking. Every panel header also grows a small number chip
-showing the `1`–`9` key that jumps to it, accent-filled on the active panel
-and hollow on the rest. All of it appears only while several panels are up;
-a lone panel keeps the stock look exactly.
+the real cues instead: its header rule turning accent, and a Hyprland-style
+accent focus frame drawn in the panel gap — the same border the WM puts around
+the focused window, so it parses without thinking. No tint over the active
+card: every wash tried there read as a smudge rather than as focus, and the
+frame carries the cue on its own. Every panel header also grows a small
+number chip showing the `1`–`9` key that jumps to it, accent-filled on the
+active panel and hollow on the rest. All of it appears only while several
+panels are up; a lone panel keeps the stock look exactly.
 
 **Compact mode** also skips folder-item counting while it's on, since nothing
 draws the result: counting stats every child of every visible folder. Measured on
