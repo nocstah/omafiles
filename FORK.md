@@ -8,9 +8,16 @@ every stock `Ctrl+` shortcut still does exactly what it does upstream.
 Tracked as commits on the [`noc`](../../tree/noc) branch, rebased onto upstream
 tags rather than carried as a patch file. `master` stays pristine upstream.
 
-Upstream's `--selfcheck` on this branch (rebased onto **v1.1.0**): **148
-passed, 0 failed, 148 total** — upstream's full 146 plus the two fork checks
+Upstream's `--selfcheck` on this branch (rebased onto **v1.2.0**): **163
+passed, 0 failed, 163 total** — upstream's full 161 plus the two fork checks
 covering the per-pane yazi mode and the Recents view, both described below.
+
+v1.2 lands grid view, the duplicate finder, git status in rows, native
+Properties/mount enumeration and a startup pass; everything below still holds
+on top of it. Three places needed a decision rather than a merge, and each got
+its own commit: the arrows (see *Keys*), the background grid's geometry in a
+yazi-stance pane, and scrolloff, whose call site moved when v1.2 put a
+list/grid wrapper between KeyboardShortcuts and the ListView.
 
 Individual timing-sensitive checks can flake under machine load; a quiet run
 is clean. The flake is easy to mistake for a real failure, so for reference:
@@ -51,7 +58,7 @@ distro will not reconfigure. `CMakeCache.txt` pins absolute paths
 and CMake will not re-resolve a cached one. Delete `build/` rather than
 re-running `cmake` in it.
 
-Verified on Omarchy (Arch, Qt 6.11.2, `qt6-webengine` 6.11.2): **148/148**.
+Verified on Omarchy (Arch, Qt 6.11.2, `qt6-webengine` 6.11.2): **163/163**.
 
 ## Keys
 
@@ -61,7 +68,7 @@ and appear in the in-app `?` overlay like any stock binding.
 
 | Key | Action |
 |---|---|
-| `←` / `→` | Up a directory / enter — mirrors `h`/`l` |
+| `←` / `→` | Up a directory / enter — mirrors `h`/`l`; steps a cell in grid view |
 | `y` `x` `p` | Copy / cut / paste |
 | `d` | Trash (same confirm dialog, still undoable) |
 | `Shift+D` | Delete permanently — same confirm, no undo pushed |
@@ -77,6 +84,13 @@ and appear in the in-app `?` overlay like any stock binding.
 `Alt+←`/`Alt+→` still navigate history, not directories — the plain arrows only
 bind with no modifier held, which is what keeps those two apart. The mouse's
 back/forward thumb buttons navigate the same history, anywhere in the window.
+
+Since v1.2 the arrows carry upstream's `move_left`/`move_right` actions rather
+than a second binding on `go_up`/`open`: v1.2 gave bare `←`/`→` to grid-cell
+movement, one key resolves to exactly one action, and racing the declaration
+order would only have killed whichever entry came second. So the two actions
+now do the grid step in grid view and fall through to up-a-directory / enter
+everywhere else. `h` and `l` are untouched in both views.
 
 ## Behaviour
 
@@ -214,7 +228,16 @@ the dialog before you saw it.
 | [#9](https://github.com/Percius04/omafiles/pull/9) | `PreviewProvider` use-after-free — a pool worker calling `invokeMethod` on the destroyed singleton, the one sibling class the v1.0.0 concurrency pass didn't cover |
 | [#11](https://github.com/Percius04/omafiles/pull/11) | `"."` couldn't be bound from `keybindings.toml` — it parsed to null and was silently dropped |
 | [#12](https://github.com/Percius04/omafiles/pull/12) | The P0-4 symlink check reported `VULNERABLE` on any host without the optional `ffmpegthumbnailer` |
+| [#19](https://github.com/Percius04/omafiles/pull/19) | An anchored `EmptyState` inside a `Column` stopped the positioner permanently, so every later preview painted at y:0 |
+| [#20](https://github.com/Percius04/omafiles/pull/20) | Background-pane navigation dropped the tab's other saved fields |
+| [#21](https://github.com/Percius04/omafiles/pull/21) | Compress/extract hung silently wherever `script` (util-linux) isn't installed |
 | [#10](https://github.com/Percius04/omafiles/issues/10) | This layer, offered upstream in whatever pieces are wanted |
+
+All six were still open at v1.2.0, so each is still carried here — v1.2 rewrote
+`PreviewPanel` around the same class of layout bug #19 reports (mutually
+exclusive content kinds moved out of the `Column` into a plain `Item`) without
+moving the `EmptyState` itself, so that fix is re-seated on the new structure
+rather than dropped.
 
 ## Building
 
