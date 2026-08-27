@@ -8,20 +8,50 @@ every stock `Ctrl+` shortcut still does exactly what it does upstream.
 Tracked as commits on the [`noc`](../../tree/noc) branch, rebased onto upstream
 tags rather than carried as a patch file. `master` stays pristine upstream.
 
-Upstream's `--selfcheck` on this branch (rebased onto **v1.1.0**): **147
-passed, 0 failed, 147 total** — upstream's full 146 plus one check covering
-the per-pane yazi mode below. (Individual timing-sensitive checks can flake
-under machine load; a quiet run is clean.)
+Upstream's `--selfcheck` on this branch (rebased onto **v1.1.0**): **148
+passed, 0 failed, 148 total** — upstream's full 146 plus the two fork checks
+covering the per-pane yazi mode and the Recents view, both described below.
 
-Two Fedora dependency traps found getting there, both now reported (and
-fixed) upstream: v1.1's archive/compress progress pipes every job through
-`script` (a fake PTY), which Fedora splits into the **`util-linux-script`**
+Individual timing-sensitive checks can flake under machine load; a quiet run
+is clean. The flake is easy to mistake for a real failure, so for reference:
+on a loaded machine (load 5.7/12 cores) two consecutive runs each failed one
+*different* check, both at the same ~4.1s poll ceiling — and the chmod check
+that failed at 4066ms in one run passed in 60ms in the next, same fixture.
+A third run on an idle machine was green. A failure that moves between runs
+and sits at the poll ceiling is load, not a defect; re-run before chasing it.
+
+## Dependency traps by distro
+
+**Fedora.** Two found getting to a green run, both now reported (and fixed)
+upstream: v1.1's archive/compress progress pipes every job through `script`
+(a fake PTY), which Fedora splits into the **`util-linux-script`**
 subpackage — without it every compress/extract quietly hung and six
 selfchecks failed as a cascade
 ([PR #21](https://github.com/Percius04/omafiles/pull/21), fallback also
 carried on this branch, so the fork now degrades gracefully without it).
 And without **`ffmpegthumbnailer`** the P0-4 symlink selfcheck misreports
 as "VULNERABLE" ([PR #12](https://github.com/Percius04/omafiles/pull/12)).
+
+**Arch / Omarchy.** Neither Fedora trap survives the move: `script` ships in
+**`util-linux`** itself (Fedora is the outlier for splitting it out), and
+`ffmpegthumbnailer` is already in Omarchy's own base set
+(`/usr/share/omarchy/install/omarchy-base.packages`). There is no
+`qt6-multimedia-devel` to hunt for either — `qt6-multimedia` carries its own
+headers, unlike Fedora's `-devel` split.
+
+The Arch-specific trap is **`qt6-webengine`**, which is where `Qt6::Pdf`
+lives here. `find_package(Qt6 REQUIRED COMPONENTS ... Pdf)` fails to
+*configure* without it, so it bites before a single file compiles.
+`packaging/arch/PKGBUILD` already records this (P0-5); it is repeated here
+because the PKGBUILD is not what you read when building by hand.
+
+One more, not a dependency: a `build/` directory carried over from another
+distro will not reconfigure. `CMakeCache.txt` pins absolute paths
+(`Qt6_DIR=/usr/lib64/cmake/Qt6` on Fedora vs `/usr/lib/cmake/Qt6` on Arch)
+and CMake will not re-resolve a cached one. Delete `build/` rather than
+re-running `cmake` in it.
+
+Verified on Omarchy (Arch, Qt 6.11.2, `qt6-webengine` 6.11.2): **148/148**.
 
 ## Keys
 
