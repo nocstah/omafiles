@@ -413,6 +413,7 @@ Item {
       hostTabOps: bgPanel.hostTabOps
       hostNavController: bgPanel.hostNavController
       bgPanelIndex: bgPanel.index
+      panelDim: bgPanel.bgDim
     }
   }
 
@@ -420,14 +421,18 @@ Item {
     id: bgGrid
     // Centered, not left+right-filled: a fixed-cellWidth grid packed to
     // one edge dumps its whole leftover remainder as dead space on the
-    // other side (same fix as ActiveFileGrid.qml, same reason).
-    readonly property int cols: Math.max(1, Math.floor(parent.width / ViewState.cellWidth))
+    // other side (same fix as ActiveFileGrid.qml, same reason). Centered
+    // within the LIST BAND, not the whole pane: in a yazi-stance background
+    // pane the parent column and the preview own the rest of the width, and
+    // a pane-wide grid painted straight over both of them.
+    readonly property int cols: Math.max(1, Math.floor(bgPanel.bgListW / ViewState.cellWidth))
     anchors.top: bgErrorText.visible ? bgErrorText.bottom : bgHeaderSep.bottom
     anchors.topMargin: Style.spacing.md
     anchors.bottom: bgStatusText.top
     anchors.bottomMargin: Style.spacing.rowGap
-    anchors.horizontalCenter: parent.horizontalCenter
-    width: Math.min(parent.width, cols * cellWidth)
+    anchors.left: parent.left
+    anchors.leftMargin: bgPanel.bgParentW + Math.max(0, (bgPanel.bgListW - width) / 2)
+    width: Math.min(bgPanel.bgListW, cols * cellWidth)
     opacity: ViewState.mode === "grid" ? 1 : 0
     visible: opacity > 0
     Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }

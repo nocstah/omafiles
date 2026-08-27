@@ -25,6 +25,10 @@ CursorSurface {
   property Item hostTabOps: null
   property Item hostNavController: null
   property int bgPanelIndex: -1
+  // The panel-level dim this cell must cancel while hovered -- comes from
+  // BackgroundPanel.bgDim so the two can't drift apart (same property, same
+  // reason, as BackgroundListDelegate.qml).
+  property real panelDim: 1
 
   readonly property bool isDir: modelData.type === "dir"
   readonly property bool isBroken: modelData.link === "broken"
@@ -40,10 +44,10 @@ CursorSurface {
   foreground: Color.menu.text
   accent: Color.accent
   hasCursor: mouseArea.containsMouse
-  // Same 1/0.72 hover-compensation as BackgroundListDelegate.qml -- see
-  // its comment for the full rationale (the whole background panel dims
-  // to 0.72, this cancels that dimming only under the hovered cell).
-  opacity: hasCursor ? 1 / 0.72 : 1
+  // Same hover-compensation as BackgroundListDelegate.qml -- see its comment
+  // for the full rationale (the whole background panel dims to panelDim,
+  // this cancels that dimming only under the hovered cell).
+  opacity: hasCursor ? 1 / panelDim : 1
   current: false
 
   DropArea {
