@@ -8,9 +8,10 @@ every stock `Ctrl+` shortcut still does exactly what it does upstream.
 Tracked as commits on the [`noc`](../../tree/noc) branch, rebased onto upstream
 tags rather than carried as a patch file. `master` stays pristine upstream.
 
-Upstream's `--selfcheck` on this branch (rebased onto **v1.2.0**): **163
-passed, 0 failed, 163 total** — upstream's full 161 plus the two fork checks
-covering the per-pane yazi mode and the Recents view, both described below.
+Upstream's `--selfcheck` on this branch (rebased onto **v1.2.0**): **164
+passed, 0 failed, 164 total** — upstream's full 161 plus three fork checks:
+the per-pane yazi mode, the Recents view, and creation time on every listed
+entry, all described below.
 
 v1.2 lands grid view, the duplicate finder, git status in rows, native
 Properties/mount enumeration and a startup pass; everything below still holds
@@ -173,6 +174,15 @@ draws the result: counting stats every child of every visible folder. Measured o
 `shell.toml`. Every lookup falls back to the plain row colour, so a missing
 section degrades to upstream's look rather than breaking.
 
+**Sort by creation date.** `s` cycles Name → Size → Modified → Created → Type
+(upstream had no Created, and its Date is now labelled Modified since there are
+two). The scanner reads it through `statx`, which replaces the `lstat`/`stat`
+pair at the same syscall count; filesystems that report no birth time yield 0
+and the sort falls back to name order. While the Created sort is active the
+row subtitle shows the creation time instead of the modification time, and
+Properties gains a Created row wherever the filesystem has one. Sent upstream
+as [#24](https://github.com/Percius04/omafiles/pull/24).
+
 **"New folder" in the file picker.** The portal Save/Choose-folder dialog
 grows the macOS button (`+ 󰉋`, next to Save) plus `Ctrl+Shift+N` working
 from inside the name field: it opens the same inline creation row the rest
@@ -231,9 +241,10 @@ the dialog before you saw it.
 | [#19](https://github.com/Percius04/omafiles/pull/19) | An anchored `EmptyState` inside a `Column` stopped the positioner permanently, so every later preview painted at y:0 |
 | [#20](https://github.com/Percius04/omafiles/pull/20) | Background-pane navigation dropped the tab's other saved fields |
 | [#21](https://github.com/Percius04/omafiles/pull/21) | Compress/extract hung silently wherever `script` (util-linux) isn't installed |
+| [#24](https://github.com/Percius04/omafiles/pull/24) | Sort by creation date — `statx` in the scanner, `Created` in the `s` cycle, the palette and Properties |
 | [#10](https://github.com/Percius04/omafiles/issues/10) | This layer, offered upstream in whatever pieces are wanted |
 
-All six were still open at v1.2.0, so each is still carried here — v1.2 rewrote
+The first six were still open at v1.2.0, so each is still carried here — v1.2 rewrote
 `PreviewPanel` around the same class of layout bug #19 reports (mutually
 exclusive content kinds moved out of the `Column` into a plain `Item`) without
 moving the `EmptyState` itself, so that fix is re-seated on the new structure
