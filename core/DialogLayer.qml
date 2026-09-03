@@ -115,6 +115,7 @@ Item {
     perms: PropertiesState.propertiesPerms
     owner: PropertiesState.propertiesOwner
     mtime: PropertiesState.propertiesMtime
+    btime: PropertiesState.propertiesBtime
     names: ChmodState.chmodNames
     mixed: ChmodState.chmodMixed
     mode: ChmodState.chmodMode
