@@ -84,6 +84,11 @@ public:
     bool isSymlink = false;
     qint64 size = 0;
     qint64 mtime = 0;
+    // Creation (birth) time, seconds since the epoch. 0 where the
+    // filesystem does not report one (statx left STATX_BTIME out of the
+    // result mask: some network mounts, tmpfs on older kernels, ext4
+    // volumes formatted without 256-byte inodes).
+    qint64 btime = 0;
     // For the linemode cycle (yazi's `m`): permissions as an ls-style string
     // and the owning user's name. Both are derived in the scan thread from
     // the stat we already do, so they cost no extra syscall per entry —
