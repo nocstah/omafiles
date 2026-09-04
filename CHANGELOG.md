@@ -8,6 +8,10 @@
 * **Creation time comes from `statx`**, which replaces the `lstat`/`stat` pair in `DirectoryModel` and `FileOperations::statInfo` at the same syscall count. Filesystems that report no birth time (some network mounts, older `ext4` layouts) yield 0 and the sort falls back to name order.
 * **Properties shows a `Created` row** when the filesystem reports one; row subtitles show the creation time while the `Created` sort is active.
 
+### Selfcheck
+
+* **`--selfcheck` no longer empties the user's real trash.** The emptyTrash check runs against a seeded fixture root, and a final sweep removes only the suite's own fixture items (identified by origin path) from the real trash (#29).
+
 ## [1.2.0] - 2026-08-21
 
 ### Grid & List view modes
