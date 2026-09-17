@@ -8,10 +8,21 @@ every stock `Ctrl+` shortcut still does exactly what it does upstream.
 Tracked as commits on the [`noc`](../../tree/noc) branch, rebased onto upstream
 tags rather than carried as a patch file. `master` stays pristine upstream.
 
-Upstream's `--selfcheck` on this branch (rebased onto **v1.2.0**): **164
-passed, 0 failed, 164 total** — upstream's full 161 plus three fork checks:
-the per-pane yazi mode, the Recents view, and creation time on every listed
-entry, all described below.
+Upstream's `--selfcheck` on this branch (rebased onto upstream `master` at
+**d8bde32**, 2026-09-04, the post-v1.2.0 stability/network/UX batch): **165
+passed, 0 failed, 165 total** — upstream's suite plus three fork checks: the
+per-pane yazi mode, the Recents view, and creation time on every listed
+entry, all described below. The count includes the fixture-root trash check
+from upstream [PR #30](https://github.com/Percius04/omafiles/pull/30),
+cherry-picked here because without it `--selfcheck` empties the user's real
+trash ([#29](https://github.com/Percius04/omafiles/issues/29)).
+
+d8bde32 overlapped the fork in three places. Upstream now ships its own mouse
+back/forward area, so the fork's was removed. It fixed the first-frame
+startup crash with `Qt::SingleShotConnection`, so the fork's `shared_ptr`
+fix gave way to it and only the explanation of the crash survives as a
+comment. And it replaced `PropertiesPanel` with a merged `PropertiesDialog`,
+so the `Created` row was re-seated on the new dialog.
 
 v1.2 lands grid view, the duplicate finder, git status in rows, native
 Properties/mount enumeration and a startup pass; everything below still holds
@@ -84,7 +95,8 @@ and appear in the in-app `?` overlay like any stock binding.
 
 `Alt+←`/`Alt+→` still navigate history, not directories — the plain arrows only
 bind with no modifier held, which is what keeps those two apart. The mouse's
-back/forward thumb buttons navigate the same history, anywhere in the window.
+back/forward thumb buttons navigate the same history, anywhere in the window
+(upstream's own implementation since d8bde32; the fork carried one before).
 
 Since v1.2 the arrows carry upstream's `move_left`/`move_right` actions rather
 than a second binding on `go_up`/`open`: v1.2 gave bare `←`/`→` to grid-cell
@@ -239,7 +251,7 @@ the dialog before you saw it.
 | [#11](https://github.com/Percius04/omafiles/pull/11) | `"."` couldn't be bound from `keybindings.toml` — it parsed to null and was silently dropped |
 | [#12](https://github.com/Percius04/omafiles/pull/12) | The P0-4 symlink check reported `VULNERABLE` on any host without the optional `ffmpegthumbnailer` |
 | [#19](https://github.com/Percius04/omafiles/pull/19) | An anchored `EmptyState` inside a `Column` stopped the positioner permanently, so every later preview painted at y:0 |
-| [#20](https://github.com/Percius04/omafiles/pull/20) | Background-pane navigation dropped the tab's other saved fields |
+| [#20](https://github.com/Percius04/omafiles/pull/20) | Background-pane navigation dropped the tab's other saved fields — fixed upstream in d8bde32 with the same `Object.assign`, so no longer carried |
 | [#21](https://github.com/Percius04/omafiles/pull/21) | Compress/extract hung silently wherever `script` (util-linux) isn't installed |
 | [#24](https://github.com/Percius04/omafiles/pull/24) | Sort by creation date — `statx` in the scanner, `Created` in the `s` cycle, the palette and Properties |
 | [#10](https://github.com/Percius04/omafiles/issues/10) | This layer, offered upstream in whatever pieces are wanted |
