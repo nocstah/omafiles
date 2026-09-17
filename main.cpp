@@ -520,6 +520,11 @@ int runNormal(int argc, char *argv[]) {
   // does not depend on any extra native backend, the safest.
   QQuickStyle::setStyle("Basic");
 
+  // Qt Quick's default distance-field text looks soft at the 12px monospace
+  // this UI runs at; native (FreeType-hinted) glyphs match the rest of the
+  // desktop. Must be set before the first QQuickWindow is created.
+  QQuickWindow::setTextRenderType(QQuickWindow::NativeTextRendering);
+
   QQmlApplicationEngine engine;
   startupTrace("QQmlApplicationEngine constructed");
   // Phase 29: resolved resource root (installed vs dev). It is published by env
